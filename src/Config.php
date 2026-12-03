@@ -10,7 +10,7 @@ namespace WishVault;
  */
 final readonly class Config
 {
-    public const string VERSION = '1.0.0';
+    public const string VERSION = '1.2.0';
 
     /**
      * @param list<string> $trustedProxies
