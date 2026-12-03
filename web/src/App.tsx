@@ -5,6 +5,7 @@ import { ClientHint } from "./components/ClientHint";
 import { Header, LanguageSwitcher, Logo } from "./components/Header";
 import { ScrollTop } from "./components/ScrollTop";
 import { SearchPanel } from "./components/SearchPanel";
+import { ShareView, shareIdOf } from "./components/ShareView";
 import { Toasts, type ToastItem } from "./components/Toasts";
 import { WishList } from "./components/WishList";
 import { Button, Spinner } from "./components/ui";
@@ -70,6 +71,7 @@ export function App({ info }: { info: Info | null }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [wishesVersion, setWishesVersion] = useState(0);
   const nextToast = useRef(1);
+  const shareId = useMemo(() => shareIdOf(window.location.pathname), []);
 
   useEffect(() => {
     if (!info) return;
@@ -114,10 +116,16 @@ export function App({ info }: { info: Info | null }) {
       </a>
       <Header />
       <main id="main" className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-6 sm:py-10">
-        <ClientHint />
-        {isAdmin(state.me) && <AdminStatusPanel />}
-        <SearchPanel />
-        <WishList />
+        {shareId !== null ? (
+          <ShareView id={shareId} />
+        ) : (
+          <>
+            <ClientHint />
+            {isAdmin(state.me) && <AdminStatusPanel />}
+            <SearchPanel />
+            <WishList />
+          </>
+        )}
       </main>
       <Footer info={info} />
       <ScrollTop />

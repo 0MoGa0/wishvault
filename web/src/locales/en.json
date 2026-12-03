@@ -166,5 +166,13 @@
   "search.sourceLabel": "Search in",
   "list.tab.voted": "My votes",
   "list.empty.voted": "You have not voted for any wish yet.",
-  "common.scrollTop": "Back to top"
+  "common.scrollTop": "Back to top",
+  "share.toWishlist": "Go to the wishlist",
+  "share.notFound": "This wish does not exist (anymore).",
+  "share.notFoundHint": "It may have been fulfilled and cleaned up, or the link is wrong.",
+  "share.genres": "Genres",
+  "share.developers": "Developers",
+  "share.released": "Released",
+  "share.notAvailableHint": "This game is not available yet. Vote for it on the wishlist.",
+  "share.openInGameVault": "Open in GameVault"
 }

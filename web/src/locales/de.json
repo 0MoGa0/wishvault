@@ -166,5 +166,13 @@
   "search.sourceLabel": "Suchen in",
   "list.tab.voted": "Meine Stimmen",
   "list.empty.voted": "Du hast noch für keinen Wunsch gestimmt.",
-  "common.scrollTop": "Nach oben"
+  "common.scrollTop": "Nach oben",
+  "share.toWishlist": "Zur Wunschliste",
+  "share.notFound": "Diesen Wunsch gibt es nicht (mehr).",
+  "share.notFoundHint": "Vielleicht wurde er erfüllt und aufgeräumt, oder der Link ist falsch.",
+  "share.genres": "Genres",
+  "share.developers": "Entwickler",
+  "share.released": "Erschienen",
+  "share.notAvailableHint": "Dieses Spiel ist noch nicht verfügbar. Stimm auf der Wunschliste dafür ab.",
+  "share.openInGameVault": "In GameVault öffnen"
 }
