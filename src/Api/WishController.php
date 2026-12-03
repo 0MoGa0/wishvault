@@ -8,6 +8,7 @@ use WishVault\Auth\Auth;
 use WishVault\Http\ApiError;
 use WishVault\Http\Context;
 use WishVault\Http\Response;
+use WishVault\Wishes\Share;
 use WishVault\Wishes\Wishes;
 
 final readonly class WishController
@@ -15,6 +16,7 @@ final readonly class WishController
     public function __construct(
         private Auth $auth,
         private Wishes $wishes,
+        private Share $share,
     ) {
     }
 
@@ -52,6 +54,12 @@ final readonly class WishController
     public function get(Context $ctx): Response
     {
         return Response::json($this->wishes->get($this->auth->caller($ctx), $ctx->request->routeId()));
+    }
+
+    /** Public share view, for every wish (no login, no caller-specific data). */
+    public function share(Context $ctx): Response
+    {
+        return Response::json($this->share->get($ctx->request->routeId()));
     }
 
     public function update(Context $ctx): Response

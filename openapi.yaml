@@ -352,6 +352,28 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
 
+  /wishes/{id}/share:
+    parameters:
+      - $ref: "#/components/parameters/WishId"
+    get:
+      tags: [wishes]
+      operationId: getWishShare
+      summary: Public share view of a wish
+      description: |
+        Exists for every wish, rejected ones included, and is the same for
+        every caller: no status, reason, note or names. Available wishes
+        (matched to a GameVault game) add a few facts from GameVault, cached
+        for 6 hours; when GameVault is not reachable they are empty. The web
+        UI shows this view at `/share/{id}`, which also carries link-preview
+        (Open Graph) tags.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WishShare" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /wishes/{id}/tags:
     parameters:
       - $ref: "#/components/parameters/WishId"
@@ -777,6 +799,35 @@ components:
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
         available_at: { type: [string, "null"], format: date-time }
+
+    WishShare:
+      type: object
+      required:
+        - id
+        - title
+        - image_url
+        - store_url
+        - votes
+        - available
+        - share_url
+        - description
+        - genres
+        - developers
+        - release_date
+        - gamevault_url
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        image_url: { type: [string, "null"] }
+        store_url: { type: [string, "null"] }
+        votes: { type: integer, minimum: 0 }
+        available: { type: boolean, description: "Status `available` and matched to a GameVault game" }
+        share_url: { type: [string, "null"], description: "`PUBLIC_URL/share/{id}`, `null` without `PUBLIC_URL`" }
+        description: { type: [string, "null"], description: "Plain text from GameVault, at most about 600 characters (available only)" }
+        genres: { type: array, maxItems: 5, items: { type: string } }
+        developers: { type: array, maxItems: 3, items: { type: string } }
+        release_date: { type: [string, "null"], format: date, description: "From GameVault (available only)" }
+        gamevault_url: { type: [string, "null"], description: "Game page in GameVault (available only)" }
 
     WishList:
       type: object

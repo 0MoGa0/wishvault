@@ -27,6 +27,7 @@ use WishVault\Upstream\GameVault;
 use WishVault\Upstream\HttpClient;
 use WishVault\Upstream\Steam;
 use WishVault\Wishes\Search;
+use WishVault\Wishes\Share;
 use WishVault\Wishes\Wishes;
 
 /**
@@ -133,7 +134,7 @@ final class App
         $info = new InfoController($this->config, $this->db(...));
         $authC = new AuthController($auth, $events);
         $searchC = new SearchController($auth, new Search($this->config, $steam, $gameVault, $wishes, $limiter, $this->clock));
-        $wishC = new WishController($auth, $wishes);
+        $wishC = new WishController($auth, $wishes, new Share($this->config, $db, $gameVault, $cache));
         $eventC = new EventController($auth, $events);
         $adminC = new AdminController($auth, $db, new JobsState($db, $this->clock), $this->clock, $this->config);
 
@@ -153,6 +154,7 @@ final class App
             ['DELETE', '/wishes/{id}', $wishC->delete(...)],
             ['PUT', '/wishes/{id}/vote', $wishC->vote(...)],
             ['DELETE', '/wishes/{id}/vote', $wishC->unvote(...)],
+            ['GET', '/wishes/{id}/share', $wishC->share(...)],
             ['GET', '/wishes/{id}/tags', $wishC->tags(...)],
             ['GET', '/events', $eventC->list(...)],
             ['POST', '/events/read', $eventC->read(...)],
