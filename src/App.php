@@ -28,6 +28,7 @@ use WishVault\Upstream\HttpClient;
 use WishVault\Upstream\Steam;
 use WishVault\Wishes\Search;
 use WishVault\Wishes\Share;
+use WishVault\Wishes\SharePage;
 use WishVault\Wishes\Wishes;
 
 /**
@@ -79,6 +80,15 @@ final class App
     public function db(): \PDO
     {
         return $this->pdo ??= Db\Database::open($this->config->databasePath());
+    }
+
+    /** Link-preview tags for the web UI's `/share/{id}` page (see public/index.php). */
+    public function sharePage(): SharePage
+    {
+        $db = $this->db();
+        $cache = new Cache($db, $this->clock);
+        $gameVault = new GameVault($this->config, $this->http, $cache, $this->clock);
+        return new SharePage($this->config, new Share($this->config, $db, $gameVault, $cache));
     }
 
     /**

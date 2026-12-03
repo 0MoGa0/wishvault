@@ -18,6 +18,7 @@ use WishVault\Support\Data;
 final class GameVault
 {
     public const int ME_CACHE_SECONDS = 300;
+    public const int TIMEOUT = 20;
 
     private ?string $botToken = null;
     private int $botTokenExpires = 0;
@@ -150,11 +151,12 @@ final class GameVault
     /**
      * Full game incl. provider_metadata, null if it does not exist.
      *
+     * @param int $timeout seconds per request (bot login included)
      * @return array<array-key, mixed>|null
      */
-    public function game(int $id): ?array
+    public function game(int $id, int $timeout = self::TIMEOUT): ?array
     {
-        $res = $this->botGet('/api/games/' . $id, allow404: true);
+        $res = $this->botGet('/api/games/' . $id, allow404: true, timeout: $timeout);
         if ($res->notFound()) {
             return null;
         }
@@ -182,11 +184,11 @@ final class GameVault
     }
 
     /** Access token, or null when the credentials are rejected. */
-    private function basicLogin(string $username, string $password): ?string
+    private function basicLogin(string $username, string $password, int $timeout = self::TIMEOUT): ?string
     {
         $res = $this->request('/api/auth/basic/login', [
             'Authorization' => 'Basic ' . base64_encode($username . ':' . $password),
-        ]);
+        ], $timeout);
         if (in_array($res->status, [400, 401, 403, 404, 406], true)) {
             return null;
         }
@@ -197,14 +199,14 @@ final class GameVault
         return $token;
     }
 
-    private function botGet(string $path, bool $allow404 = false): HttpResponse
+    private function botGet(string $path, bool $allow404 = false, int $timeout = self::TIMEOUT): HttpResponse
     {
         if (!$this->config->providerSearchEnabled()) {
             throw ApiError::upstream('gamevault_unavailable', 'Bot account not configured');
         }
         for ($attempt = 0; $attempt < 2; $attempt++) {
-            $token = $this->botToken();
-            $res = $this->request($path, ['Authorization' => 'Bearer ' . $token]);
+            $token = $this->botToken($timeout);
+            $res = $this->request($path, ['Authorization' => 'Bearer ' . $token], $timeout);
             if ($res->status !== 401) {
                 if ($res->notFound() && $allow404) {
                     return $res;
@@ -219,13 +221,13 @@ final class GameVault
         throw ApiError::upstream('gamevault_unavailable', 'Bot token rejected');
     }
 
-    private function botToken(): string
+    private function botToken(int $timeout = self::TIMEOUT): string
     {
         $now = $this->clock->now()->getTimestamp();
         if ($this->botToken !== null && $this->botTokenExpires > $now) {
             return $this->botToken;
         }
-        $token = $this->basicLogin($this->config->gamevaultUsername, $this->config->gamevaultPassword);
+        $token = $this->basicLogin($this->config->gamevaultUsername, $this->config->gamevaultPassword, $timeout);
         if ($token === null) {
             throw ApiError::upstream('gamevault_unavailable', 'Bot login failed');
         }
@@ -251,7 +253,7 @@ final class GameVault
     /**
      * @param array<string, string> $headers
      */
-    private function request(string $path, array $headers): HttpResponse
+    private function request(string $path, array $headers, int $timeout = self::TIMEOUT): HttpResponse
     {
         if ($this->config->gamevaultUrl === '') {
             throw ApiError::upstream('gamevault_unavailable', 'GAMEVAULT_URL not configured');
@@ -260,7 +262,12 @@ final class GameVault
             $res = $this->http->get(
                 $this->config->gamevaultUrl . $path,
                 $headers + ['Accept' => 'application/json'],
-                new HttpOptions(timeout: 20, followRedirects: false, maxBytes: 32 * 1024 * 1024),
+                new HttpOptions(
+                    timeout: $timeout,
+                    connectTimeout: min(5, $timeout),
+                    followRedirects: false,
+                    maxBytes: 32 * 1024 * 1024,
+                ),
             );
         } catch (HttpException) {
             throw ApiError::upstream('gamevault_unavailable', 'GameVault not reachable');

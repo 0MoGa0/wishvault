@@ -35,11 +35,11 @@ final readonly class Share
     }
 
     /**
-     * @param bool $fetch false: use cached GameVault facts only, never ask GameVault
+     * @param int $timeout for the GameVault request on a cache miss
      * @return ShareView
      * @throws ApiError not_found
      */
-    public function get(int $id, bool $fetch = true): array
+    public function get(int $id, int $timeout = GameVault::TIMEOUT): array
     {
         $row = Database::run(
             $this->pdo,
@@ -53,7 +53,7 @@ final readonly class Share
         }
         $gvId = Data::int($row, 'gv_game_id');
         $available = Data::str($row, 'status') === 'available' && $gvId !== null;
-        $facts = $available ? $this->facts($gvId, $fetch) : null;
+        $facts = $available ? $this->facts($gvId, $timeout) : null;
         $view = [
             'id' => $id,
             'title' => (string) Data::str($row, 'title'),
@@ -83,20 +83,17 @@ final readonly class Share
      * Cached facts of a GameVault game.
      *
      * @return array{description: ?string, genres: list<string>, developers: list<string>, release_date: ?string}|false|null
-     *         false: the game no longer exists; null: unknown (GameVault unreachable or not fetched)
+     *         false: the game no longer exists; null: unknown (GameVault not reachable)
      */
-    private function facts(int $gvId, bool $fetch): array|false|null
+    private function facts(int $gvId, int $timeout): array|false|null
     {
         $key = 'share:gv:' . $gvId;
         $cached = $this->cache->get($key);
         if (is_array($cached)) {
             return $cached === [] ? false : self::parseFacts($cached);
         }
-        if (!$fetch) {
-            return null;
-        }
         try {
-            $game = $this->gameVault->game($gvId);
+            $game = $this->gameVault->game($gvId, $timeout);
         } catch (ApiError) {
             // GameVault down or bot not configured: the page works without the facts (not cached, retried next time)
             return null;
