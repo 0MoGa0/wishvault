@@ -17,6 +17,7 @@ provider), wish for it and vote. Admins set a status, and wishes turn
 - Optional anonymous wishes and votes for guests, moved to the account on login. Guests only see "available / not available"
 - Automatic library sync: wishes become *available* when the game lands in GameVault (match by provider id, Steam AppID or title)
 - Per-account notifications ("your wish is now available") for native clients, JSON API (`openapi.yaml`)
+- Share page per wish with link previews (WhatsApp, Discord, …) and a share button on every wish
 - Full admin functions in the web UI: status, reason, note, delete, Steam tags, sync now, service status
 - Optional automatic cleanup of old wishes
 - Web UI with themes (`default`, `cardboard`, `gamevault`) and translations (English, German), custom CSS without a fork
@@ -44,9 +45,9 @@ environment, never baked into the image.
 | Variable | Default | Description |
 | --- | --- | --- |
 | `GAMEVAULT_URL` | – | **Required.** Base URL of the GameVault server as WishVault reaches it (can be an internal address) |
-| `GAMEVAULT_PUBLIC_URL` | `GAMEVAULT_URL` | GameVault URL shown to users (links) |
+| `GAMEVAULT_PUBLIC_URL` | `GAMEVAULT_URL` | GameVault URL shown to users (links, "Open in GameVault" on share pages) |
 | `GAMEVAULT_USERNAME` / `GAMEVAULT_PASSWORD` | – | Bot account with the role **Editor**. Without it there is no library sync and no provider search |
-| `PUBLIC_URL` | – | Public URL of WishVault, e.g. `https://wishes.example.com` (allowed origin, `Secure` cookies) |
+| `PUBLIC_URL` | – | Public URL of WishVault, e.g. `https://wishes.example.com` (allowed origin, `Secure` cookies, links in share previews) |
 | `TRUSTED_PROXIES` | – | Comma-separated IPs/CIDRs of your reverse proxy, so client IPs and HTTPS are detected |
 | `WISH_MIN_ROLE` | `1` | Minimum GameVault role to wish and vote with an account (0 guest, 1 user, 2 editor, 3 admin) |
 | `ADMIN_MIN_ROLE` | `3` | Minimum GameVault role for admin functions |
@@ -62,7 +63,7 @@ environment, never baked into the image.
 | `STEAM_COUNTRY` | `US` | Store region for search and release dates |
 | `STEAM_LANGUAGE` | `english` | Language of Steam titles and categories |
 | `STEAM_TAGS_LANGUAGE` | `english` | Language of Steam user tags (admin) |
-| `DEFAULT_LOCALE` | `en` | Web UI language when the browser language is not available (`en`, `de`) |
+| `DEFAULT_LOCALE` | `en` | Web UI language when the browser language is not available (`en`, `de`); also the language of link previews |
 | `SITE_NAME` | `WishVault` | Name in the header and page title |
 | `SITE_LOGO_URL` | – | Logo in the header instead of the built-in one |
 | `THEME` | `default` | Web UI theme: `default`, `cardboard` or `gamevault` (see `web/src/themes/`) |
@@ -71,6 +72,24 @@ environment, never baked into the image.
 
 Custom styling: put a `custom.css` into the data volume; it is loaded after
 the theme.
+
+### Share pages
+
+Every wish has a public page at `/share/<id>`, reachable without login, that
+anyone can open from a shared link. The share button on each wish opens the
+system share sheet (phones) or copies the link. The page shows only what
+guests see anyway: title, image, number of votes and whether the game is
+available, never the status, reason, note or who wished it. Rejected wishes
+look like any other wish that is not available.
+
+When a wish is available (matched to a GameVault game), the page adds a short
+description, genres, developers and the release date from GameVault (read
+with the bot account, cached for 6 hours) and an "Open in GameVault" button
+linking to `GAMEVAULT_PUBLIC_URL/library/<game id>`.
+
+Messengers read the Open Graph tags that the server puts into the page.
+Set `PUBLIC_URL`, otherwise the previews have no canonical link. Preview
+images are only included when they are `https://` URLs.
 
 ### Upgrading
 
