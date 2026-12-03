@@ -3,12 +3,14 @@ import { endpoints, type Wish } from "../api/client";
 import { isAccount, isAdmin, useApp } from "../context";
 import { useT } from "../i18n";
 import { errorMessage } from "../lib/errors";
-import { formatNumber, formatReleaseDate } from "../lib/format";
+import { formatReleaseDate } from "../lib/format";
 import { AdminEditDialog } from "./AdminEditDialog";
 import { GameArt } from "./GameArt";
+import { ShareButton, shareUrlOf } from "./ShareButton";
 import { SourceBadge } from "./SourceMark";
 import { StatusBadge } from "./StatusBadge";
 import { TagsDialog } from "./TagsDialog";
+import { VoteCount } from "./VoteCount";
 import { Button, ConfirmDialog, Icon } from "./ui";
 
 const MAX_CATEGORIES = 4;
@@ -180,30 +182,30 @@ export function WishCard({
 
         <div className="mt-auto flex items-center justify-between gap-3 pt-1">
           <div className="flex flex-col">
-            <span className="text-sm">
-              <strong className="text-lg tabular-nums">{formatNumber(wish.votes)}</strong>{" "}
-              <span className="text-muted">{t(wish.votes === 1 ? "wish.vote" : "wish.votes")}</span>
-            </span>
+            <VoteCount votes={wish.votes} />
             {admin && wish.anonymous_votes !== null && wish.anonymous_votes > 0 && (
               <span className="text-xs text-muted">{t("wish.anonymousVotes", { count: wish.anonymous_votes })}</span>
             )}
             {wish.created_by_me && <span className="text-xs text-accent">{t("wish.yourWish")}</span>}
           </div>
-          {!closed && (
-            <Button
-              size="sm"
-              variant={wish.voted ? "secondary" : "primary"}
-              aria-pressed={wish.voted}
-              busy={busy}
-              disabled={!me.can_wish}
-              title={voteHint ?? (wish.voted ? t("wish.unvoteHint") : undefined)}
-              onClick={() => void toggleVote()}
-              aria-label={`${t(wish.voted ? "wish.voted" : "wish.voteAction")}: ${wish.title}`}
-            >
-              <Icon name={wish.voted ? "check" : "up"} />
-              {t(wish.voted ? "wish.voted" : "wish.voteAction")}
-            </Button>
-          )}
+          <div className="flex items-center gap-1">
+            <ShareButton title={wish.title} url={shareUrlOf(wish.id)} />
+            {!closed && (
+              <Button
+                size="sm"
+                variant={wish.voted ? "secondary" : "primary"}
+                aria-pressed={wish.voted}
+                busy={busy}
+                disabled={!me.can_wish}
+                title={voteHint ?? (wish.voted ? t("wish.unvoteHint") : undefined)}
+                onClick={() => void toggleVote()}
+                aria-label={`${t(wish.voted ? "wish.voted" : "wish.voteAction")}: ${wish.title}`}
+              >
+                <Icon name={wish.voted ? "check" : "up"} />
+                {t(wish.voted ? "wish.voted" : "wish.voteAction")}
+              </Button>
+            )}
+          </div>
         </div>
 
         {admin && (

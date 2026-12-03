@@ -28,6 +28,27 @@ describe("WishCard", () => {
     );
   });
 
+  it("can be shared by everyone, closed wishes included", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { ...navigator, share: undefined, clipboard: { writeText } });
+    const { state } = renderWithApp(
+      <WishCard
+        wish={wish({ status: null, availability: "available", reason: null, note: null, wished_by: null, anonymous_votes: null })}
+        onChange={vi.fn()}
+        onRemove={vi.fn()}
+      />,
+      { me: anonymous },
+    );
+    expect(screen.queryByRole("button", { name: /Vote/ })).toBeNull();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Share: Portal 2" }));
+    });
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/share/7`);
+    expect(state.toast).toHaveBeenCalledWith("Link copied", "success");
+    vi.unstubAllGlobals();
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
   it("shows accounts status, reason and who wished, but no admin data", () => {
     renderWithApp(<WishCard wish={wish({ note: null, anonymous_votes: null })} onChange={vi.fn()} onRemove={vi.fn()} />, {
       me: user,

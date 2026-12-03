@@ -174,5 +174,8 @@
   "share.developers": "Developers",
   "share.released": "Released",
   "share.notAvailableHint": "This game is not available yet. Vote for it on the wishlist.",
-  "share.openInGameVault": "Open in GameVault"
+  "share.openInGameVault": "Open in GameVault",
+  "share.action": "Share",
+  "share.copied": "Link copied",
+  "share.copyFailed": "Could not copy the link: {url}"
 }

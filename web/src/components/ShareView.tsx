@@ -3,9 +3,11 @@ import { ApiError, endpoints, type WishShare } from "../api/client";
 import { useApp } from "../context";
 import { useT } from "../i18n";
 import { errorMessage } from "../lib/errors";
-import { formatNumber, formatReleaseDate } from "../lib/format";
+import { formatReleaseDate } from "../lib/format";
 import { GameArt } from "./GameArt";
+import { ShareButton, shareUrlOf } from "./ShareButton";
 import { Badge, Button, Icon, Notice, Spinner } from "./ui";
+import { VoteCount } from "./VoteCount";
 
 /** Wish id of a `/share/<id>` path, null for every other path. */
 export function shareIdOf(pathname: string): number | null {
@@ -96,9 +98,8 @@ export function ShareView({ id }: { id: number }) {
           <h1 id="share-title" className="font-heading text-2xl leading-tight font-bold">
             {share.title}
           </h1>
-          <p className="text-sm">
-            <strong className="text-lg tabular-nums">{formatNumber(share.votes)}</strong>{" "}
-            <span className="text-muted">{t(share.votes === 1 ? "wish.vote" : "wish.votes")}</span>
+          <p>
+            <VoteCount votes={share.votes} />
           </p>
         </div>
 
@@ -130,6 +131,7 @@ export function ShareView({ id }: { id: number }) {
             </a>
           )}
           {wishlistLink}
+          <ShareButton title={share.title} url={share.share_url ?? shareUrlOf(share.id)} label className="h-10 px-4" />
         </div>
       </div>
     </article>
