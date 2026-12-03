@@ -5,8 +5,15 @@ import { ShareButton, shareUrlOf } from "./ShareButton";
 
 const URL = "https://wishes.example.com/share/7";
 
-function stubNavigator(share: unknown, writeText: unknown) {
+function stubNavigator(share: unknown, writeText: unknown, secure = true) {
   vi.stubGlobal("navigator", { ...navigator, share, clipboard: { writeText } });
+  vi.stubGlobal("isSecureContext", secure);
+}
+
+function stubExecCommand(result: boolean) {
+  const exec = vi.fn().mockReturnValue(result);
+  Object.defineProperty(document, "execCommand", { value: exec, configurable: true });
+  return exec;
 }
 
 async function click() {
@@ -65,8 +72,30 @@ describe("ShareButton", () => {
     expect(state.toast).toHaveBeenCalledWith("Link copied", "success");
   });
 
-  it("shows the link when the clipboard is blocked", async () => {
+  it("copies on plain HTTP, where the Clipboard API does not exist", async () => {
+    const writeText = vi.fn();
+    stubNavigator(undefined, writeText, false);
+    const exec = stubExecCommand(true);
+    const { state } = renderWithApp(<ShareButton title="Portal 2" url={URL} />);
+    await click();
+    expect(writeText).not.toHaveBeenCalled();
+    expect(exec).toHaveBeenCalledWith("copy");
+    expect(document.querySelector("textarea")).toBeNull();
+    expect(state.toast).toHaveBeenCalledWith("Link copied", "success");
+  });
+
+  it("falls back to the legacy copy when the clipboard is blocked", async () => {
     stubNavigator(undefined, vi.fn().mockRejectedValue(new Error("blocked")));
+    const exec = stubExecCommand(true);
+    const { state } = renderWithApp(<ShareButton title="Portal 2" url={URL} />);
+    await click();
+    expect(exec).toHaveBeenCalledWith("copy");
+    expect(state.toast).toHaveBeenCalledWith("Link copied", "success");
+  });
+
+  it("shows the link when nothing can copy", async () => {
+    stubNavigator(undefined, vi.fn().mockRejectedValue(new Error("blocked")));
+    stubExecCommand(false);
     const { state } = renderWithApp(<ShareButton title="Portal 2" url={URL} />);
     await click();
     expect(state.toast).toHaveBeenCalledWith(`Could not copy the link: ${URL}`, "error");

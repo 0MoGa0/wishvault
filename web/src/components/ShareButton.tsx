@@ -1,5 +1,6 @@
 import { useApp } from "../context";
 import { useT } from "../i18n";
+import { copyText } from "../lib/clipboard";
 import { Button, Icon } from "./ui";
 
 /** Link to the public share page of a wish. */
@@ -36,10 +37,9 @@ export function ShareButton({
         if (e instanceof DOMException && e.name === "AbortError") return;
       }
     }
-    try {
-      await navigator.clipboard.writeText(url);
+    if (await copyText(url)) {
       toast(t("share.copied"), "success");
-    } catch {
+    } else {
       toast(t("share.copyFailed", { url }), "error");
     }
   }

@@ -1,17 +1,10 @@
 import { useEffect, useState } from "react";
 import { endpoints, type Wish } from "../api/client";
 import { useT } from "../i18n";
+import { copyText as copy } from "../lib/clipboard";
 import { errorMessage } from "../lib/errors";
 import { Button, Dialog, Icon, Notice, Spinner } from "./ui";
 
-async function copy(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 export function TagsDialog({ wish, open, onClose }: { wish: Wish; open: boolean; onClose: () => void }) {
   const t = useT();

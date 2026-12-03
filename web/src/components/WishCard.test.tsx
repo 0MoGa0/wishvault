@@ -31,6 +31,7 @@ describe("WishCard", () => {
   it("can be shared by everyone, closed wishes included", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { ...navigator, share: undefined, clipboard: { writeText } });
+    vi.stubGlobal("isSecureContext", true);
     const { state } = renderWithApp(
       <WishCard
         wish={wish({ status: null, availability: "available", reason: null, note: null, wished_by: null, anonymous_votes: null })}
